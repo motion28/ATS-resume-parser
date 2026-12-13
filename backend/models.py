@@ -13,6 +13,15 @@ class Experience(BaseModel):
     description: Optional[str] = None
 
 
+class Project(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Optional[str] = None
+    technologies: list[str] = Field(default_factory=list)
+    date: Optional[str] = None
+    description: Optional[str] = None
+
+
 class Education(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -31,6 +40,7 @@ class ParsedResume(BaseModel):
     location: Optional[str] = None
     skills: list[str] = Field(default_factory=list)
     experience: list[Experience] = Field(default_factory=list)
+    projects: list[Project] = Field(default_factory=list)
     education: list[Education] = Field(default_factory=list)
 
 

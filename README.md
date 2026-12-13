@@ -10,7 +10,7 @@ the raw text and review warnings for missing information.
 ## Features
 
 - PDF upload with loading feedback and clear file or extraction errors.
-- Structured contact details, skills, experience, and education.
+- Structured contact details, skills, experience, projects, and education.
 - Neutral missing-data labels and warnings for missing name, email, skills,
   experience, or education.
 - Raw extracted text alongside the results for comparison with the original PDF.
@@ -74,19 +74,21 @@ not already exist. Replace the key placeholder privately on your machine:
 GROQ_API_KEY=your_groq_api_key_here
 GROQ_MODEL=openai/gpt-oss-120b
 GEMINI_API_KEY=your_gemini_api_key_here
-EMBEDDING_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+EMBEDDING_BASE_URL=
 EMBEDDING_MODEL=gemini-embedding-001
-MATCH_THRESHOLD=0.65
+MATCH_THRESHOLD=0.62
 ALLOWED_ORIGINS=
 ```
 
 `GROQ_MODEL` must support Groq's strict structured outputs. `GEMINI_API_KEY`
-powers `POST /api/match` embeddings (an `EMBEDDING_API_KEY` variable is also
-accepted if you point `EMBEDDING_BASE_URL` and `EMBEDDING_MODEL` at another
-OpenAI-compatible provider). `ALLOWED_ORIGINS` adds comma-separated frontend
-origins when needed; local origins `http://localhost:5173` and
-`http://127.0.0.1:5173` are already allowed. `python-dotenv` loads
-`backend/.env`; process environment variables take precedence.
+powers `POST /api/match` embeddings using Gemini's native `batchEmbedContents`
+endpoint with `taskType=SEMANTIC_SIMILARITY` when `EMBEDDING_BASE_URL` is blank
+(you can also set `EMBEDDING_API_KEY`, `EMBEDDING_BASE_URL`, and
+`EMBEDDING_MODEL` to point at an OpenAI-compatible provider). `ALLOWED_ORIGINS`
+adds comma-separated frontend origins when needed; local origins
+`http://localhost:5173` and `http://127.0.0.1:5173` are already allowed.
+`python-dotenv` loads `backend/.env`; process environment variables take
+precedence.
 
 Start the backend from `backend/`:
 

@@ -6,6 +6,13 @@ export type Experience = {
   description: string | null
 }
 
+export type Project = {
+  name: string | null
+  technologies: string[]
+  date: string | null
+  description: string | null
+}
+
 export type Education = {
   institution: string | null
   degree: string | null
@@ -20,6 +27,7 @@ export type ParsedResume = {
   location: string | null
   skills: string[]
   experience: Experience[]
+  projects: Project[]
   education: Education[]
 }
 
@@ -66,6 +74,10 @@ export function isParseResult(value: unknown): value is ParseResult {
     && Array.isArray(resume.skills) && resume.skills.every((skill) => typeof skill === 'string')
     && Array.isArray(resume.experience) && resume.experience.every((item) =>
       hasNullableStrings(item, ['company', 'title', 'start_date', 'end_date', 'description']))
+    && Array.isArray(resume.projects) && resume.projects.every((item) =>
+      hasNullableStrings(item, ['name', 'date', 'description'])
+      && Array.isArray((item as Record<string, unknown>).technologies)
+      && ((item as Record<string, unknown>).technologies as unknown[]).every((tech) => typeof tech === 'string'))
     && Array.isArray(resume.education) && resume.education.every((item) =>
       hasNullableStrings(item, ['institution', 'degree', 'field_of_study', 'graduation_date']))
 }

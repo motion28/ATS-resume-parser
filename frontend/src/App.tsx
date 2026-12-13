@@ -326,6 +326,29 @@ export default function App() {
             )) : <p>No work experience extracted.</p>}
           </section>
 
+          <section className="result-section" aria-labelledby="projects-heading">
+            <h2 id="projects-heading">Projects</h2>
+            {result.resume.projects.length > 0 ? result.resume.projects.map((project, index) => (
+              <article className="result-entry" key={index} aria-label={`Project ${index + 1}`}>
+                <dl className="details">
+                  <div><dt>Project</dt><dd>{project.name || 'Not found'}</dd></div>
+                  <div><dt>Date</dt><dd>{project.date || 'Not found'}</dd></div>
+                  {project.technologies.length > 0 && (
+                    <div className="full-width">
+                      <dt>Technologies</dt>
+                      <dd>
+                        <ul className="skills-list">
+                          {project.technologies.map((tech, techIndex) => <li key={techIndex}>{tech}</li>)}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div className="full-width"><dt>Description</dt><dd className="description">{project.description || 'Not found'}</dd></div>
+                </dl>
+              </article>
+            )) : <p>No projects extracted.</p>}
+          </section>
+
           <section className="result-section" aria-labelledby="education-heading">
             <h2 id="education-heading">Education</h2>
             {result.resume.education.length > 0 ? result.resume.education.map((education, index) => (

@@ -14,14 +14,26 @@ with patch("dotenv.load_dotenv"):
     import extraction
     import matching
     import main
-from models import Education, Experience, ParsedResume
+from models import Education, Experience, ParsedResume, Project
 
 RealGroq = groq.Groq
 RealHttpxClient = httpx.Client
 sample = ParsedResume(
     name="Alex Example", skills=["Python"],
-    experience=[Experience(company="Fictional Co", start_date="June 2024", end_date="Present")],
-    education=[Education(institution="Fictional University", graduation_date="2022")],
+    experience=[Experience(
+        company="Fictional Co",
+        title="Software Engineer",
+        start_date="June 2024",
+        end_date="Present",
+        description="• Built REST APIs with FastAPI.\n• Investigated production issues with Kibana logs.",
+    )],
+    projects=[Project(
+        name="Resume Matcher",
+        technologies=["React", "FastAPI"],
+        date="2026",
+        description="Built semantic matching using embeddings.",
+    )],
+    education=[Education(institution="Fictional University", degree="B.S.", field_of_study="Computer Science", graduation_date="2022")],
 ).model_dump()
 
 
@@ -70,6 +82,30 @@ def match_groq_provider(body, status=200, failure=None):
     return patch.object(matching.groq, "Groq", side_effect=create)
 
 
+def gemini_native_embedding_provider(vectors_or_body, status=200, failure=None):
+    expected_url = "https://generativelanguage.googleapis.com/v1beta/models/test-embed-model:batchEmbedContents"
+
+    def handler(request):
+        assert str(request.url) == expected_url
+        assert request.headers["x-goog-api-key"] == "test-gemini-key"
+        sent = json.loads(request.content)
+        requests_list = sent["requests"]
+        assert isinstance(requests_list, list) and len(requests_list) > 0
+        texts = []
+        for req_item in requests_list:
+            assert req_item["model"] == "models/test-embed-model"
+            assert req_item["taskType"] == "SEMANTIC_SIMILARITY"
+            texts.append(req_item["content"]["parts"][0]["text"])
+        if failure:
+            raise failure(request)
+        body = vectors_or_body(texts) if callable(vectors_or_body) else vectors_or_body
+        return httpx.Response(status, json=body)
+
+    def create():
+        return RealHttpxClient(transport=httpx.MockTransport(handler), timeout=30.0)
+    return patch.object(matching, "_http_client", side_effect=create)
+
+
 def embedding_provider(vectors_or_body, status=200, failure=None, expected_url="https://embed.example/v1/embeddings"):
     def handler(request):
         assert str(request.url) == expected_url
@@ -101,6 +137,7 @@ def run():
         completion(json.dumps(dict(sample, skills="wrong type"))),
         completion(json.dumps(dict(sample, extra="unexpected"))),
         completion(json.dumps(dict(sample, experience=[{"company": "Incomplete"}]))),
+        completion(json.dumps(dict(sample, projects=[{"name": "Incomplete"}]))),
         completion("{}", finish="length"), completion(None, refusal="private refusal"),
         completion(None, finish="content_filter"), completion("{}", finish="tool_calls"),
         {"choices": []}, {},
@@ -169,8 +206,9 @@ def run():
     assert first.name is None and first.skills == []
     first.skills.append("Python")
     first.experience.append(Experience())
+    first.projects.append(Project())
     first.education.append(Education())
-    assert second.skills == second.experience == second.education == []
+    assert second.skills == second.experience == second.projects == second.education == []
     print("PASS: model defaults and independent lists preserved")
 
     assert abs(matching.cosine_similarity([1.0, 0.0], [1.0, 0.0]) - 1.0) < 1e-9
@@ -181,14 +219,29 @@ def run():
     chunks = matching.build_resume_chunks(ParsedResume.model_validate(sample))
     assert all("Alex Example" not in chunk for chunk in chunks)
     assert any("Python" in chunk for chunk in chunks)
-    print("PASS: cosine similarity math and PII-free resume chunking")
+    assert any("June 2024 – Present" in chunk and "Kibana logs" in chunk for chunk in chunks)
+    assert any("June 2024 – Present" in chunk and "Built REST APIs" in chunk for chunk in chunks)
+    assert any("Resume Matcher (2026)" in chunk and "FastAPI" in chunk for chunk in chunks)
+    assert any("2022" in chunk and "Computer Science" in chunk for chunk in chunks)
+    # Long paragraph descriptions without bullet newlines still split by sentence.
+    para_chunks = matching.build_resume_chunks(ParsedResume(
+        experience=[Experience(
+            title="Engineer",
+            description=(
+                "Built distributed Python services for high-volume order processing across multiple regions. "
+                "Debugged production incidents with structured logs and reduced latency by forty percent across critical endpoints."
+            ),
+        )]
+    ))
+    assert any("Debugged production incidents" in c and "order processing" not in c for c in para_chunks)
+    print("PASS: cosine similarity, per-bullet/sentence chunking, dates, projects, and PII removal")
 
     reqs_json = json.dumps({"requirements": ["Python backend", "python backend", "Kubernetes"]})
     with match_groq_provider(completion(reqs_json)):
         reqs = matching.extract_requirements("Looking for Python backend and Kubernetes.")
         assert reqs == ["Python backend", "Kubernetes"]
 
-    def make_embeddings(inputs):
+    def make_openai_embeddings(inputs):
         # Assign [1, 0] to resume chunks and Python requirement, [0, 1] to Kubernetes.
         data = []
         for idx, text in enumerate(inputs):
@@ -197,8 +250,25 @@ def run():
         # Reverse order to verify index sorting works.
         return {"data": list(reversed(data))}
 
+    def make_gemini_native_embeddings(inputs):
+        # 0.618 rounds to 0.62 and must land in Matched (never display 0.62 in Missing at threshold 0.62).
+        boundary_vec = [0.618, (1.0 - 0.618 ** 2) ** 0.5]
+        embeddings = []
+        for text in inputs:
+            if text == "Kubernetes":
+                vec = [0.0, 1.0]
+            elif text == "Python backend":
+                vec = boundary_vec
+            else:
+                vec = [1.0, 0.0]
+            embeddings.append({"values": vec})
+        return {"embeddings": embeddings}
+
     with TestClient(main.app) as client:
-        with match_groq_provider(completion(reqs_json)), embedding_provider(make_embeddings):
+        # Default Gemini native batchEmbedContents (EMBEDDING_BASE_URL unset) + boundary rounding check.
+        with patch.dict(os.environ, {"EMBEDDING_BASE_URL": ""}), \
+             match_groq_provider(completion(reqs_json)), \
+             gemini_native_embedding_provider(make_gemini_native_embeddings):
             response = client.post("/api/match", json={
                 "resume": sample,
                 "job_description": "Need Python backend and Kubernetes experience.",
@@ -206,9 +276,21 @@ def run():
             assert response.status_code == 200
             body = response.json()
             assert body["overall_score"] == 50
-            assert body["threshold"] == 0.65
+            assert body["threshold"] == 0.62
             assert [item["requirement"] for item in body["matched"]] == ["Python backend"]
             assert [item["requirement"] for item in body["missing"]] == ["Kubernetes"]
+            assert body["matched"][0]["score"] == 0.62
+            assert body["missing"][0]["score"] == 0.0
+
+        # OpenAI-compatible override path still works when EMBEDDING_BASE_URL is set.
+        with match_groq_provider(completion(reqs_json)), embedding_provider(make_openai_embeddings):
+            response = client.post("/api/match", json={
+                "resume": sample,
+                "job_description": "Need Python backend and Kubernetes experience.",
+            })
+            assert response.status_code == 200
+            body = response.json()
+            assert body["overall_score"] == 50
             assert body["matched"][0]["score"] == 1.0
             assert body["missing"][0]["score"] == 0.0
 
