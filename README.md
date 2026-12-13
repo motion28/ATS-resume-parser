@@ -16,16 +16,21 @@ the raw text and review warnings for missing information.
 - Raw extracted text alongside the results for comparison with the original PDF.
 - Responsive interface with keyboard focus states and plain-text rendering of
   resume content.
+- Embedding-based job description matching (`POST /api/match`) with an overall
+  coverage score plus matched and missing requirements lists.
 
 ## Stack and flow
 
 **Frontend:** React, TypeScript, Vite.
 
-**Backend:** Python, FastAPI, PyMuPDF, Groq, Pydantic.
+**Backend:** Python, FastAPI, PyMuPDF, Groq, Gemini Embeddings, Pydantic.
 
 ```text
 PDF upload → text extraction → AI extraction → Pydantic validation
            → structured results and parsing warnings
+
+Parsed resume + job description → Groq requirement splitting
+           → Gemini embeddings + cosine similarity → coverage score & lists
 ```
 
 React sends the PDF as `FormData` to `POST /api/parse`. FastAPI validates the PDF,
@@ -33,8 +38,15 @@ PyMuPDF reads text from every page, and Groq converts that text into structured
 JSON. Pydantic validates the returned data. React displays the results and
 computes missing-information warnings from the validated fields.
 
-The API returns `filename`, `text`, and `resume`. `GET /api/health` returns
-`{"status":"ok"}` and works without a Groq key.
+After parsing, React can send `{ resume, job_description }` as JSON to
+`POST /api/match`. FastAPI uses Groq with a strict schema to split the job
+description into individual requirements, embeds the resume sections (excluding
+contact PII) and each requirement in one batched Gemini request, scores each
+requirement with cosine similarity, and returns `overall_score`, `threshold`,
+`matched`, and `missing`.
+
+The parse API returns `filename`, `text`, and `resume`. `GET /api/health` returns
+`{"status":"ok"}` and works without Groq or Gemini keys.
 
 ## Run locally
 
@@ -61,13 +73,20 @@ not already exist. Replace the key placeholder privately on your machine:
 ```dotenv
 GROQ_API_KEY=your_groq_api_key_here
 GROQ_MODEL=openai/gpt-oss-120b
+GEMINI_API_KEY=your_gemini_api_key_here
+EMBEDDING_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+EMBEDDING_MODEL=gemini-embedding-001
+MATCH_THRESHOLD=0.65
 ALLOWED_ORIGINS=
 ```
 
-`GROQ_MODEL` must support Groq's strict structured outputs. `ALLOWED_ORIGINS` adds
-comma-separated frontend origins when needed; local origins
-`http://localhost:5173` and `http://127.0.0.1:5173` are already allowed.
-`python-dotenv` loads `backend/.env`; process environment variables take precedence.
+`GROQ_MODEL` must support Groq's strict structured outputs. `GEMINI_API_KEY`
+powers `POST /api/match` embeddings (an `EMBEDDING_API_KEY` variable is also
+accepted if you point `EMBEDDING_BASE_URL` and `EMBEDDING_MODEL` at another
+OpenAI-compatible provider). `ALLOWED_ORIGINS` adds comma-separated frontend
+origins when needed; local origins `http://localhost:5173` and
+`http://127.0.0.1:5173` are already allowed. `python-dotenv` loads
+`backend/.env`; process environment variables take precedence.
 
 Start the backend from `backend/`:
 
@@ -95,8 +114,8 @@ VITE_API_BASE_URL=https://your-backend.example.com
 ```
 
 Restart Vite after editing its environment. This URL is embedded at build time,
-so production changes require a new frontend build. **Never put a Groq key in a
-`VITE_` variable.** Local `.env` files are gitignored.
+so production changes require a new frontend build. **Never put a Groq or Gemini
+key in a `VITE_` variable.** Local `.env` files are gitignored.
 
 ## Checks
 
@@ -132,8 +151,11 @@ Expect `{"status":"ok"}`. Interactive API documentation is at
   mistakes. Always compare results with the original resume.
 - Warnings indicate missing extracted information. They are **not an ATS score**
   or a prediction of an employer's hiring system.
-- **Extracted resume text is sent to Groq for processing.** The original PDF is
-  not sent to Groq. Only upload information you intend to share with that service.
+- **Extracted resume text and job descriptions are sent to Groq, and resume
+  sections (skills, experience, education — without contact details) plus
+  requirements are sent to Gemini for embeddings.** The original PDF is not sent
+  to either provider. Note that free-tier Gemini inputs may be used by Google to
+  improve products. Only upload or paste information you intend to share.
 - The application does not intentionally persist resumes or use a database.
   FastAPI may temporarily spool larger uploads to disk; upload cleanup closes
   that temporary storage.

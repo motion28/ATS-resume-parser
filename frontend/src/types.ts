@@ -29,11 +29,31 @@ export type ParseResult = {
   resume: ParsedResume
 }
 
+export type RequirementMatch = {
+  requirement: string
+  score: number
+}
+
+export type MatchResult = {
+  overall_score: number
+  threshold: number
+  matched: RequirementMatch[]
+  missing: RequirementMatch[]
+}
+
 function hasNullableStrings(value: unknown, fields: string[]): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && fields.every((field) => {
     const item = (value as Record<string, unknown>)[field]
     return item === null || typeof item === 'string'
   })
+}
+
+function isRequirementMatch(value: unknown): value is RequirementMatch {
+  if (typeof value !== 'object' || value === null) return false
+  const item = value as Record<string, unknown>
+  return typeof item.requirement === 'string'
+    && typeof item.score === 'number'
+    && Number.isFinite(item.score)
 }
 
 // TypeScript types alone do not validate JSON received over HTTP.
@@ -48,4 +68,17 @@ export function isParseResult(value: unknown): value is ParseResult {
       hasNullableStrings(item, ['company', 'title', 'start_date', 'end_date', 'description']))
     && Array.isArray(resume.education) && resume.education.every((item) =>
       hasNullableStrings(item, ['institution', 'degree', 'field_of_study', 'graduation_date']))
+}
+
+export function isMatchResult(value: unknown): value is MatchResult {
+  if (typeof value !== 'object' || value === null) return false
+  const data = value as Record<string, unknown>
+  return typeof data.overall_score === 'number'
+    && Number.isFinite(data.overall_score)
+    && data.overall_score >= 0
+    && data.overall_score <= 100
+    && typeof data.threshold === 'number'
+    && Number.isFinite(data.threshold)
+    && Array.isArray(data.matched) && data.matched.every(isRequirementMatch)
+    && Array.isArray(data.missing) && data.missing.every(isRequirementMatch)
 }

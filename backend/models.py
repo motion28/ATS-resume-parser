@@ -32,3 +32,32 @@ class ParsedResume(BaseModel):
     skills: list[str] = Field(default_factory=list)
     experience: list[Experience] = Field(default_factory=list)
     education: list[Education] = Field(default_factory=list)
+
+
+class JobRequirements(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    requirements: list[str] = Field(default_factory=list)
+
+
+class MatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    resume: ParsedResume
+    job_description: str
+
+
+class RequirementMatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    requirement: str
+    score: float
+
+
+class MatchResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    overall_score: int
+    threshold: float
+    matched: list[RequirementMatch] = Field(default_factory=list)
+    missing: list[RequirementMatch] = Field(default_factory=list)

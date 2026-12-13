@@ -12,10 +12,12 @@ from fastapi.testclient import TestClient
 # Do not load a real .env during offline verification.
 with patch("dotenv.load_dotenv"):
     import extraction
+    import matching
     import main
 from models import Education, Experience, ParsedResume
 
 RealGroq = groq.Groq
+RealHttpxClient = httpx.Client
 sample = ParsedResume(
     name="Alex Example", skills=["Python"],
     experience=[Experience(company="Fictional Co", start_date="June 2024", end_date="Present")],
@@ -45,9 +47,47 @@ def provider(body, status=200, failure=None):
 
     def create(**kwargs):
         assert kwargs == {"timeout": 30.0, "max_retries": 0}
-        return RealGroq(api_key="test-only", http_client=httpx.Client(
+        return RealGroq(api_key="test-only", http_client=RealHttpxClient(
             transport=httpx.MockTransport(handler)), **kwargs)
     return patch.object(extraction.groq, "Groq", side_effect=create)
+
+
+def match_groq_provider(body, status=200, failure=None):
+    def handler(request):
+        sent = json.loads(request.content)
+        assert sent["model"] == "test-model"
+        schema = sent["response_format"]["json_schema"]
+        assert schema["strict"] is True
+        assert schema["name"] == "job_requirements"
+        if failure:
+            raise failure(request)
+        return httpx.Response(status, json=body)
+
+    def create(**kwargs):
+        assert kwargs == {"timeout": 30.0, "max_retries": 0}
+        return RealGroq(api_key="test-only", http_client=RealHttpxClient(
+            transport=httpx.MockTransport(handler)), **kwargs)
+    return patch.object(matching.groq, "Groq", side_effect=create)
+
+
+def embedding_provider(vectors_or_body, status=200, failure=None, expected_url="https://embed.example/v1/embeddings"):
+    def handler(request):
+        assert str(request.url) == expected_url
+        assert request.headers["authorization"] == "Bearer test-gemini-key"
+        sent = json.loads(request.content)
+        assert sent["model"] == "test-embed-model"
+        assert isinstance(sent["input"], list) and len(sent["input"]) > 0
+        if failure:
+            raise failure(request)
+        if callable(vectors_or_body):
+            body = vectors_or_body(sent["input"])
+        else:
+            body = vectors_or_body
+        return httpx.Response(status, json=body)
+
+    def create():
+        return RealHttpxClient(transport=httpx.MockTransport(handler), timeout=30.0)
+    return patch.object(matching, "_http_client", side_effect=create)
 
 
 def run():
@@ -133,6 +173,82 @@ def run():
     assert second.skills == second.experience == second.education == []
     print("PASS: model defaults and independent lists preserved")
 
+    assert abs(matching.cosine_similarity([1.0, 0.0], [1.0, 0.0]) - 1.0) < 1e-9
+    assert abs(matching.cosine_similarity([1.0, 0.0], [0.0, 1.0]) - 0.0) < 1e-9
+    assert abs(matching.cosine_similarity([1.0, 0.0], [-1.0, 0.0]) - (-1.0)) < 1e-9
+    assert matching.cosine_similarity([0.0, 0.0], [1.0, 0.0]) == 0.0
+
+    chunks = matching.build_resume_chunks(ParsedResume.model_validate(sample))
+    assert all("Alex Example" not in chunk for chunk in chunks)
+    assert any("Python" in chunk for chunk in chunks)
+    print("PASS: cosine similarity math and PII-free resume chunking")
+
+    reqs_json = json.dumps({"requirements": ["Python backend", "python backend", "Kubernetes"]})
+    with match_groq_provider(completion(reqs_json)):
+        reqs = matching.extract_requirements("Looking for Python backend and Kubernetes.")
+        assert reqs == ["Python backend", "Kubernetes"]
+
+    def make_embeddings(inputs):
+        # Assign [1, 0] to resume chunks and Python requirement, [0, 1] to Kubernetes.
+        data = []
+        for idx, text in enumerate(inputs):
+            vec = [0.0, 1.0] if text == "Kubernetes" else [1.0, 0.0]
+            data.append({"index": idx, "embedding": vec})
+        # Reverse order to verify index sorting works.
+        return {"data": list(reversed(data))}
+
+    with TestClient(main.app) as client:
+        with match_groq_provider(completion(reqs_json)), embedding_provider(make_embeddings):
+            response = client.post("/api/match", json={
+                "resume": sample,
+                "job_description": "Need Python backend and Kubernetes experience.",
+            })
+            assert response.status_code == 200
+            body = response.json()
+            assert body["overall_score"] == 50
+            assert body["threshold"] == 0.65
+            assert [item["requirement"] for item in body["matched"]] == ["Python backend"]
+            assert [item["requirement"] for item in body["missing"]] == ["Kubernetes"]
+            assert body["matched"][0]["score"] == 1.0
+            assert body["missing"][0]["score"] == 0.0
+
+        # Missing GEMINI_API_KEY fails fast with 503 before calling Groq.
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "", "EMBEDDING_API_KEY": ""}), \
+             patch.object(matching.groq, "Groq") as groq_sdk:
+            response = client.post("/api/match", json={
+                "resume": sample,
+                "job_description": "Need Python backend experience.",
+            })
+            assert response.status_code == 503 and "GEMINI_API_KEY" in response.json()["detail"]
+            groq_sdk.assert_not_called()
+
+        # Empty job description and empty resume return 422.
+        assert client.post("/api/match", json={"resume": sample, "job_description": "   "}).status_code == 422
+        assert client.post("/api/match", json={
+            "resume": ParsedResume(name="Only Name").model_dump(),
+            "job_description": "Need Python",
+        }).status_code == 422
+
+        # Upstream embedding provider errors are sanitized.
+        for status, expected in [(400, 502), (401, 503), (403, 503), (429, 429), (500, 502)]:
+            with match_groq_provider(completion(reqs_json)), \
+                 embedding_provider({"error": {"message": "PRIVATE_EMBED_SECRET"}}, status=status):
+                response = client.post("/api/match", json={
+                    "resume": sample,
+                    "job_description": "Need Python backend experience.",
+                })
+                assert response.status_code == expected
+                assert "PRIVATE_EMBED_SECRET" not in response.text
+
+        with match_groq_provider(completion(reqs_json)), \
+             embedding_provider(None, failure=lambda req: httpx.ReadTimeout("PRIVATE_TIMEOUT", request=req)):
+            response = client.post("/api/match", json={
+                "resume": sample,
+                "job_description": "Need Python backend experience.",
+            })
+            assert response.status_code == 504 and "PRIVATE_TIMEOUT" not in response.text
+    print("PASS: /api/match scoring, deduplication, fail-fast config, validation, and sanitized embedding errors")
+
     # Reload the app with fictional deployment origins, without loading .env.
     with patch.dict(os.environ, {"ALLOWED_ORIGINS": " https://fictional-site.onrender.com/, https://second.example "}):
         importlib.reload(main)
@@ -142,16 +258,25 @@ def run():
                 response = client.get("/api/health", headers={"Origin": origin})
                 assert response.status_code == 200
                 assert response.headers["access-control-allow-origin"] == origin
-                preflight = client.options("/api/parse", headers={
-                    "Origin": origin, "Access-Control-Request-Method": "POST",
-                    "Access-Control-Request-Headers": "content-type",
-                })
-                assert preflight.status_code == 200
+                for path in ("/api/parse", "/api/match"):
+                    preflight = client.options(path, headers={
+                        "Origin": origin, "Access-Control-Request-Method": "POST",
+                        "Access-Control-Request-Headers": "content-type",
+                    })
+                    assert preflight.status_code == 200
+                    assert preflight.headers["access-control-allow-origin"] == origin
+                    assert "content-type" in preflight.headers.get("access-control-allow-headers", "").lower()
             response = client.get("/api/health", headers={"Origin": "https://unlisted.example"})
             assert "access-control-allow-origin" not in response.headers
-    print("PASS: configured deployment CORS, local origins, upload preflight and unlisted-origin exclusion")
+    print("PASS: configured deployment CORS, local origins, parse/match preflight and unlisted-origin exclusion")
 
 
 if __name__ == "__main__":
-    with patch.dict(os.environ, {"GROQ_API_KEY": "test-only", "GROQ_MODEL": "test-model"}, clear=True):
+    with patch.dict(os.environ, {
+        "GROQ_API_KEY": "test-only",
+        "GROQ_MODEL": "test-model",
+        "GEMINI_API_KEY": "test-gemini-key",
+        "EMBEDDING_BASE_URL": "https://embed.example/v1/",
+        "EMBEDDING_MODEL": "test-embed-model",
+    }, clear=True):
         run()

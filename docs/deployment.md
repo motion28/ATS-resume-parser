@@ -26,8 +26,12 @@ Add these backend environment variables:
 | Variable | Value |
 | --- | --- |
 | `PYTHON_VERSION` | `3.12.14` |
-| `GROQ_API_KEY` | Your key, entered privately in Render |
+| `GROQ_API_KEY` | Your Groq key, entered privately in Render |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` |
+| `GEMINI_API_KEY` | Your Google AI Studio key for `POST /api/match` embeddings, entered privately in Render |
+| `EMBEDDING_BASE_URL` | Optional; defaults to `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `EMBEDDING_MODEL` | Optional; defaults to `gemini-embedding-001` |
+| `MATCH_THRESHOLD` | Optional; defaults to `0.65` |
 | `ALLOWED_ORIGINS` | The frontend's `https://<site-name>.onrender.com` origin |
 
 You can initially leave `ALLOWED_ORIGINS` blank and update it after creating the

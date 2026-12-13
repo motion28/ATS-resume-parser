@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { isParseResult } from './types'
-import type { ParseResult } from './types'
+import { isMatchResult, isParseResult } from './types'
+import type { MatchResult, ParseResult } from './types'
 
 type ConnectionStatus = 'checking' | 'connected' | 'error'
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8000')
@@ -13,6 +13,10 @@ export default function App() {
   const [isParsing, setIsParsing] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<ParseResult | null>(null)
+  const [jobDescription, setJobDescription] = useState('')
+  const [isMatching, setIsMatching] = useState(false)
+  const [matchError, setMatchError] = useState('')
+  const [matchResult, setMatchResult] = useState<MatchResult | null>(null)
 
   const warnings: string[] = []
   if (result) {
@@ -60,6 +64,8 @@ export default function App() {
     event.preventDefault()
     setError('')
     setResult(null)
+    setMatchError('')
+    setMatchResult(null)
 
     if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
       setError('Please select a PDF file.')
@@ -102,6 +108,56 @@ export default function App() {
     }
   }
 
+  async function handleMatch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setMatchError('')
+    setMatchResult(null)
+
+    if (!result) {
+      setMatchError('Upload and parse a resume first.')
+      return
+    }
+    if (!jobDescription.trim()) {
+      setMatchError('Please paste a job description to match against.')
+      return
+    }
+
+    setIsMatching(true)
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/match`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resume: result.resume,
+          job_description: jobDescription,
+        }),
+      })
+      const data = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data?.detail === 'string'
+            ? data.detail
+            : 'Could not match this job description. Please try again.',
+        )
+      }
+      if (!isMatchResult(data)) {
+        throw new Error('The backend returned an unexpected match response. Please try again.')
+      }
+      setMatchResult(data)
+    } catch (error) {
+      setMatchError(
+        error instanceof TypeError
+          ? 'Cannot reach the backend. It may be starting up or blocking this origin (CORS). Please try again shortly.'
+          : error instanceof Error
+            ? error.message
+            : 'Could not match this job description. Please try again.',
+      )
+    } finally {
+      setIsMatching(false)
+    }
+  }
+
   return (
     <main>
       <header className="page-header">
@@ -125,6 +181,8 @@ export default function App() {
               setFile(event.target.files?.[0] ?? null)
               setError('')
               setResult(null)
+              setMatchError('')
+              setMatchResult(null)
             }}
           />
           <button type="submit" disabled={!file || isParsing}>
@@ -144,6 +202,86 @@ export default function App() {
             <p className="result-filename">{result.filename}</p>
             <p className="result-note">Extracted information may contain mistakes. Compare these results with your original resume.</p>
           </div>
+
+          <section className="result-section match-section" aria-labelledby="match-heading">
+            <h2 id="match-heading">Job description match</h2>
+            <form className="match-form" onSubmit={handleMatch} aria-busy={isMatching}>
+              <label htmlFor="job-description">Paste a job description</label>
+              <textarea
+                id="job-description"
+                rows={6}
+                placeholder="Paste the role's responsibilities and requirements…"
+                value={jobDescription}
+                disabled={isMatching}
+                aria-describedby="match-help"
+                onChange={(event) => {
+                  setJobDescription(event.target.value)
+                  setMatchError('')
+                }}
+              />
+              <div className="match-actions">
+                <button type="submit" disabled={!jobDescription.trim() || isMatching}>
+                  {isMatching ? 'Matching requirements…' : 'Match Job Description'}
+                </button>
+                <p id="match-help" className="match-help">
+                  Requirements are split with Groq and scored with Gemini embeddings (contact details are omitted).
+                </p>
+              </div>
+              {isMatching && <p role="status">Splitting requirements and scoring embedding similarity…</p>}
+              {matchError && <p className="error" role="alert">{matchError}</p>}
+            </form>
+
+            {matchResult && (
+              <div className="match-results" aria-live="polite">
+                <div className="match-score-summary">
+                  <p className="match-score-value">{matchResult.overall_score}%</p>
+                  <div>
+                    <p className="match-score-label">
+                      {matchResult.matched.length} of{' '}
+                      {matchResult.matched.length + matchResult.missing.length} requirements matched
+                    </p>
+                    <p className="match-score-note">
+                      Cosine similarity threshold: {matchResult.threshold.toFixed(2)}. This estimates semantic overlap and is not an employer ATS score.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="match-lists">
+                  <div className="match-list-card matched">
+                    <h3>Matched requirements ({matchResult.matched.length})</h3>
+                    {matchResult.matched.length > 0 ? (
+                      <ul>
+                        {matchResult.matched.map((item) => (
+                          <li key={item.requirement}>
+                            <span>{item.requirement}</span>
+                            <span className="similarity-badge">{item.score.toFixed(2)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="match-empty">No requirements met the similarity threshold.</p>
+                    )}
+                  </div>
+
+                  <div className="match-list-card missing">
+                    <h3>Missing requirements ({matchResult.missing.length})</h3>
+                    {matchResult.missing.length > 0 ? (
+                      <ul>
+                        {matchResult.missing.map((item) => (
+                          <li key={item.requirement}>
+                            <span>{item.requirement}</span>
+                            <span className="similarity-badge">{item.score.toFixed(2)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="match-empty">All extracted requirements matched.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
 
           {warnings.length > 0 && (
             <section className="result-section parsing-warnings" aria-labelledby="warnings-heading">

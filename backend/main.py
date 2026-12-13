@@ -4,6 +4,8 @@ import pymupdf
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from extraction import ExtractionError, extract_resume
+from matching import MatchingError, match_resume
+from models import MatchRequest, MatchResponse
 
 app = FastAPI()
 
@@ -16,11 +18,12 @@ allowed_origins.extend(
 )
 
 # The browser treats different ports as different origins.
+# Content-Type must be allowed for JSON POST /api/match CORS preflights.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_methods=["GET", "POST"],
-    allow_headers=[],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -71,3 +74,12 @@ def parse_resume(file: UploadFile):
         return {"filename": file.filename, "text": text, "resume": resume.model_dump()}
     finally:
         file.file.close()
+
+
+@app.post("/api/match", response_model=MatchResponse)
+def match_resume_endpoint(payload: MatchRequest):
+    # A regular def runs blocking Groq + embedding HTTP calls in a worker thread.
+    try:
+        return match_resume(payload.resume, payload.job_description)
+    except MatchingError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
