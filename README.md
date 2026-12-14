@@ -76,13 +76,14 @@ GROQ_MODEL=openai/gpt-oss-120b
 GEMINI_API_KEY=your_gemini_api_key_here
 EMBEDDING_BASE_URL=
 EMBEDDING_MODEL=gemini-embedding-001
-MATCH_THRESHOLD=0.62
+MATCH_THRESHOLD=0.73
 ALLOWED_ORIGINS=
 ```
 
 `GROQ_MODEL` must support Groq's strict structured outputs. `GEMINI_API_KEY`
 powers `POST /api/match` embeddings using Gemini's native `batchEmbedContents`
-endpoint with `taskType=SEMANTIC_SIMILARITY` when `EMBEDDING_BASE_URL` is blank
+endpoint with asymmetric `RETRIEVAL_DOCUMENT` (resume chunks) and
+`RETRIEVAL_QUERY` (job requirements) when `EMBEDDING_BASE_URL` is blank
 (you can also set `EMBEDDING_API_KEY`, `EMBEDDING_BASE_URL`, and
 `EMBEDDING_MODEL` to point at an OpenAI-compatible provider). `ALLOWED_ORIGINS`
 adds comma-separated frontend origins when needed; local origins

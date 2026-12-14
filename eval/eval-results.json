@@ -1,0 +1,1051 @@
+{
+  "primary": {
+    "threshold": 0.73,
+    "metrics": {
+      "tp": 26,
+      "fp": 0,
+      "tn": 25,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0
+    },
+    "checks": {
+      "zotec_and_franklin_above_otis_infisical_and_lows": true,
+      "low_controls_under_40": true,
+      "low_controls_at_bottom": true,
+      "zero_hard_negative_false_positives": true
+    },
+    "hard_negative_violations": [],
+    "actual_ranking": [
+      "zotec-swe1",
+      "franklin-ai-solutions",
+      "hologram-solutions-1",
+      "otis-solution-integration",
+      "accordion-ai-lab",
+      "infisical-solutions",
+      "senior-k8s-aws-sre",
+      "ios-mobile-engineer"
+    ],
+    "cases": [
+      {
+        "id": "zotec-swe1",
+        "role": "Zotec Partners \u2014 Software Engineer I (applied #553, Dec 12)",
+        "expected_band": "high",
+        "expected_score_pct": 71,
+        "actual_score_pct": 71,
+        "matched_count": 5,
+        "total_count": 7,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Experience maintaining CI/CD pipelines in Azure DevOps",
+            "score": 0.8,
+            "best_chunk": "Maintained Azure DevOps CI/CD pipelines and spearheaded the application's deployment migration from PCF to OCF."
+          },
+          {
+            "requirement": "Proficiency in TypeScript for web application development",
+            "score": 0.77,
+            "best_chunk": "Skill: TypeScript"
+          },
+          {
+            "requirement": "Backend development experience with Node.js",
+            "score": 0.76,
+            "best_chunk": "Skill: Node.js"
+          },
+          {
+            "requirement": "Experience programming in Python",
+            "score": 0.75,
+            "best_chunk": "Skill: Python"
+          },
+          {
+            "requirement": "Experience containerizing applications with Docker",
+            "score": 0.75,
+            "best_chunk": "Skill: Docker"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Frontend development experience with Angular",
+            "score": 0.69,
+            "best_chunk": "Developed React pages and reusable UI components and integrated Node.js/Express REST APIs to retrieve and update case, customer, and vehicle data."
+          },
+          {
+            "requirement": "Experience building backend services with .NET and C#",
+            "score": 0.68,
+            "best_chunk": "Technical skills: Python, TypeScript, JavaScript, Java, SQL, HTML/CSS, React, Node.js, Express, FastAPI, REST APIs, LLM APIs, Git, Docker, Azure DevOps, CI/CD, Linux, Kibana"
+          }
+        ]
+      },
+      {
+        "id": "franklin-ai-solutions",
+        "role": "Franklin University \u2014 AI Solutions Engineer (applied #551, Dec 12)",
+        "expected_band": "high",
+        "expected_score_pct": 67,
+        "actual_score_pct": 67,
+        "matched_count": 4,
+        "total_count": 6,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Experience building and integrating REST and LLM APIs",
+            "score": 0.78,
+            "best_chunk": "Skill: LLM APIs"
+          },
+          {
+            "requirement": "Proficiency working with SQL databases",
+            "score": 0.77,
+            "best_chunk": "Skill: SQL"
+          },
+          {
+            "requirement": "Experience with Azure DevOps and cloud deployment workflows",
+            "score": 0.77,
+            "best_chunk": "Skill: Azure DevOps"
+          },
+          {
+            "requirement": "Experience developing applications and automation in Python",
+            "score": 0.74,
+            "best_chunk": "Skill: Python"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Experience building solutions with Microsoft Power Platform",
+            "score": 0.67,
+            "best_chunk": "Maintained Azure DevOps CI/CD pipelines and spearheaded the application's deployment migration from PCF to OCF."
+          },
+          {
+            "requirement": "Experience designing agents or workflows in Microsoft Copilot Studio",
+            "score": 0.64,
+            "best_chunk": "Skill: Express"
+          }
+        ]
+      },
+      {
+        "id": "hologram-solutions-1",
+        "role": "Hologram \u2014 Solutions Engineer I (Dec 12 evening sweep)",
+        "expected_band": "medium",
+        "expected_score_pct": 60,
+        "actual_score_pct": 60,
+        "matched_count": 3,
+        "total_count": 5,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Experience designing or integrating REST APIs",
+            "score": 0.78,
+            "best_chunk": "Skill: REST APIs"
+          },
+          {
+            "requirement": "Proficiency writing SQL queries and working with relational data",
+            "score": 0.76,
+            "best_chunk": "Skill: SQL"
+          },
+          {
+            "requirement": "Experience programming in Python",
+            "score": 0.75,
+            "best_chunk": "Skill: Python"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Experience in customer-facing technical pre-sales or solutions engineering",
+            "score": 0.66,
+            "best_chunk": "Investigated production and staging issues using Kibana and application logs, debugging defects and coordinating fixes across QA and partner teams."
+          },
+          {
+            "requirement": "Hands-on experience with cellular IoT connectivity and device networking",
+            "score": 0.62,
+            "best_chunk": "Developed React pages and reusable UI components and integrated Node.js/Express REST APIs to retrieve and update case, customer, and vehicle data."
+          }
+        ]
+      },
+      {
+        "id": "otis-solution-integration",
+        "role": "Otis \u2014 Solution Integration Engineer (applied #550, Dec 12)",
+        "expected_band": "medium",
+        "expected_score_pct": 57,
+        "actual_score_pct": 57,
+        "matched_count": 4,
+        "total_count": 7,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Working knowledge of Linux environments",
+            "score": 0.77,
+            "best_chunk": "Skill: Linux"
+          },
+          {
+            "requirement": "Experience integrating and troubleshooting REST APIs",
+            "score": 0.77,
+            "best_chunk": "Skill: REST APIs"
+          },
+          {
+            "requirement": "Experience building and running containers with Docker",
+            "score": 0.76,
+            "best_chunk": "Skill: Docker"
+          },
+          {
+            "requirement": "Experience scripting or developing services in Python",
+            "score": 0.75,
+            "best_chunk": "Skill: Python"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Experience deploying and managing workloads on Kubernetes",
+            "score": 0.68,
+            "best_chunk": "Maintained Azure DevOps CI/CD pipelines and spearheaded the application's deployment migration from PCF to OCF."
+          },
+          {
+            "requirement": "Experience configuring and administering OAuth2 and OIDC identity integrations",
+            "score": 0.68,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Deep hands-on experience with enterprise networking protocols and routing",
+            "score": 0.67,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          }
+        ]
+      },
+      {
+        "id": "accordion-ai-lab",
+        "role": "Accordion \u2014 Associate/Senior Software Engineer, AI Lab (Dec 12 evening sweep)",
+        "expected_band": "medium",
+        "expected_score_pct": 57,
+        "actual_score_pct": 57,
+        "matched_count": 4,
+        "total_count": 7,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Experience integrating LLM APIs with structured outputs",
+            "score": 0.81,
+            "best_chunk": "Integrated an LLM API (Groq) with Pydantic schema validation to produce reliable structured extractions from unstructured documents."
+          },
+          {
+            "requirement": "Experience validating AI output quality with a hand-labeled evaluation set",
+            "score": 0.77,
+            "best_chunk": "Validated matching quality against a hand-labeled evaluation set of resume and job description pairs, and documented where the scores agreed and disagreed with human judgment."
+          },
+          {
+            "requirement": "Proficiency in Python for backend and AI application development",
+            "score": 0.74,
+            "best_chunk": "Skill: Python"
+          },
+          {
+            "requirement": "Frontend development experience with React and TypeScript",
+            "score": 0.73,
+            "best_chunk": "Skill: TypeScript"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Experience building and scaling production RAG pipelines",
+            "score": 0.71,
+            "best_chunk": "Integrated an LLM API (Groq) with Pydantic schema validation to produce reliable structured extractions from unstructured documents."
+          },
+          {
+            "requirement": "Experience operating vector databases such as Pinecone, Weaviate, or pgvector in production",
+            "score": 0.69,
+            "best_chunk": "Skill: Embeddings"
+          },
+          {
+            "requirement": "Experience fine-tuning LLMs and running production ML observability",
+            "score": 0.68,
+            "best_chunk": "Skill: LLM APIs"
+          }
+        ]
+      },
+      {
+        "id": "infisical-solutions",
+        "role": "Infisical \u2014 Solutions Engineer (applied #552, Dec 12)",
+        "expected_band": "medium-low",
+        "expected_score_pct": 40,
+        "actual_score_pct": 40,
+        "matched_count": 2,
+        "total_count": 5,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Experience building and integrating REST APIs",
+            "score": 0.77,
+            "best_chunk": "Skill: REST APIs"
+          },
+          {
+            "requirement": "Familiarity with modern developer tooling including Git, Docker, and CI/CD",
+            "score": 0.75,
+            "best_chunk": "Skill: CI/CD"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Hands-on experience administering dedicated secrets management platforms like HashiCorp Vault or Infisical",
+            "score": 0.72,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Experience with enterprise IAM administration and role-based access control architecture",
+            "score": 0.71,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Experience implementing and troubleshooting enterprise SSO, SAML, and OIDC authentication",
+            "score": 0.7,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          }
+        ]
+      },
+      {
+        "id": "senior-k8s-aws-sre",
+        "role": "Negative Control \u2014 Senior Cloud / Kubernetes SRE",
+        "expected_band": "low",
+        "expected_score_pct": 29,
+        "actual_score_pct": 29,
+        "matched_count": 2,
+        "total_count": 7,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Working knowledge of Linux systems administration",
+            "score": 0.76,
+            "best_chunk": "Skill: Linux"
+          },
+          {
+            "requirement": "Experience building containerized applications with Docker",
+            "score": 0.76,
+            "best_chunk": "Skill: Docker"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Production experience architecting and managing AWS infrastructure",
+            "score": 0.71,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Hands-on experience administering multi-cluster Kubernetes and Helm deployments",
+            "score": 0.69,
+            "best_chunk": "Maintained Azure DevOps CI/CD pipelines and spearheaded the application's deployment migration from PCF to OCF."
+          },
+          {
+            "requirement": "Production backend development experience in Go (Golang)",
+            "score": 0.67,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Experience writing Infrastructure as Code with Terraform",
+            "score": 0.66,
+            "best_chunk": "Maintained Azure DevOps CI/CD pipelines and spearheaded the application's deployment migration from PCF to OCF."
+          },
+          {
+            "requirement": "Experience building observability stacks with Prometheus and Grafana",
+            "score": 0.66,
+            "best_chunk": "Investigated production and staging issues using Kibana and application logs, debugging defects and coordinating fixes across QA and partner teams."
+          }
+        ]
+      },
+      {
+        "id": "ios-mobile-engineer",
+        "role": "Negative Control \u2014 iOS Mobile Software Engineer",
+        "expected_band": "low",
+        "expected_score_pct": 29,
+        "actual_score_pct": 29,
+        "matched_count": 2,
+        "total_count": 7,
+        "false_positives": [],
+        "false_negatives": [],
+        "matched": [
+          {
+            "requirement": "Experience integrating client applications with REST APIs",
+            "score": 0.76,
+            "best_chunk": "Skill: REST APIs"
+          },
+          {
+            "requirement": "Experience using Git for version control and team collaboration",
+            "score": 0.74,
+            "best_chunk": "Skill: Git"
+          }
+        ],
+        "missing": [
+          {
+            "requirement": "Experience managing Apple App Store releases and mobile crash analytics",
+            "score": 0.7,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Production experience developing native iOS apps in Swift",
+            "score": 0.66,
+            "best_chunk": "Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+          },
+          {
+            "requirement": "Hands-on experience building mobile UIs with SwiftUI and UIKit",
+            "score": 0.65,
+            "best_chunk": "Developed React pages and reusable UI components and integrated Node.js/Express REST APIs to retrieve and update case, customer, and vehicle data."
+          },
+          {
+            "requirement": "Experience shipping and debugging iOS builds using Xcode and TestFlight",
+            "score": 0.64,
+            "best_chunk": "Investigated production and staging issues using Kibana and application logs, debugging defects and coordinating fixes across QA and partner teams."
+          },
+          {
+            "requirement": "Experience with local iOS storage using CoreData or SwiftData",
+            "score": 0.61,
+            "best_chunk": "Skill: SQL"
+          }
+        ]
+      }
+    ]
+  },
+  "expected_ranking_high_to_low": [
+    "zotec-swe1",
+    "franklin-ai-solutions",
+    "hologram-solutions-1",
+    "otis-solution-integration",
+    "accordion-ai-lab",
+    "infisical-solutions",
+    "senior-k8s-aws-sre",
+    "ios-mobile-engineer"
+  ],
+  "threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "metrics": {
+        "tp": 26,
+        "fp": 25,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.51,
+        "recall": 1.0,
+        "f1": 0.675,
+        "accuracy": 0.51
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.52,
+      "metrics": {
+        "tp": 26,
+        "fp": 25,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.51,
+        "recall": 1.0,
+        "f1": 0.675,
+        "accuracy": 0.51
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.54,
+      "metrics": {
+        "tp": 26,
+        "fp": 25,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.51,
+        "recall": 1.0,
+        "f1": 0.675,
+        "accuracy": 0.51
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.56,
+      "metrics": {
+        "tp": 26,
+        "fp": 25,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.51,
+        "recall": 1.0,
+        "f1": 0.675,
+        "accuracy": 0.51
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.58,
+      "metrics": {
+        "tp": 26,
+        "fp": 25,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.51,
+        "recall": 1.0,
+        "f1": 0.675,
+        "accuracy": 0.51
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "metrics": {
+        "tp": 26,
+        "fp": 25,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.51,
+        "recall": 1.0,
+        "f1": 0.675,
+        "accuracy": 0.51
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.62,
+      "metrics": {
+        "tp": 26,
+        "fp": 24,
+        "tn": 1,
+        "fn": 0,
+        "precision": 0.52,
+        "recall": 1.0,
+        "f1": 0.684,
+        "accuracy": 0.529
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.64,
+      "metrics": {
+        "tp": 26,
+        "fp": 23,
+        "tn": 2,
+        "fn": 0,
+        "precision": 0.531,
+        "recall": 1.0,
+        "f1": 0.693,
+        "accuracy": 0.549
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": false,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer",
+        "hologram-solutions-1"
+      ]
+    },
+    {
+      "threshold": 0.66,
+      "metrics": {
+        "tp": 26,
+        "fp": 20,
+        "tn": 5,
+        "fn": 0,
+        "precision": 0.565,
+        "recall": 1.0,
+        "f1": 0.722,
+        "accuracy": 0.608
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": false,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.68,
+      "metrics": {
+        "tp": 26,
+        "fp": 13,
+        "tn": 12,
+        "fn": 0,
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "accuracy": 0.745
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "otis-solution-integration",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "metrics": {
+        "tp": 26,
+        "fp": 6,
+        "tn": 19,
+        "fn": 0,
+        "precision": 0.812,
+        "recall": 1.0,
+        "f1": 0.897,
+        "accuracy": 0.882
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": false,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": false
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "infisical-solutions",
+        "zotec-swe1",
+        "accordion-ai-lab",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.72,
+      "metrics": {
+        "tp": 26,
+        "fp": 1,
+        "tn": 24,
+        "fn": 0,
+        "precision": 0.963,
+        "recall": 1.0,
+        "f1": 0.981,
+        "accuracy": 0.98
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": true,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": true,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "infisical-solutions",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.74,
+      "metrics": {
+        "tp": 25,
+        "fp": 0,
+        "tn": 25,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.962,
+        "f1": 0.98,
+        "accuracy": 0.98
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": true,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": true,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.76,
+      "metrics": {
+        "tp": 17,
+        "fp": 0,
+        "tn": 25,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.654,
+        "f1": 0.791,
+        "accuracy": 0.824
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": false,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "franklin-ai-solutions",
+        "zotec-swe1",
+        "otis-solution-integration",
+        "hologram-solutions-1",
+        "accordion-ai-lab",
+        "senior-k8s-aws-sre",
+        "infisical-solutions",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.78,
+      "metrics": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 25,
+        "fn": 22,
+        "precision": 1.0,
+        "recall": 0.154,
+        "f1": 0.267,
+        "accuracy": 0.569
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": true,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": true,
+      "actual_ranking": [
+        "hologram-solutions-1",
+        "franklin-ai-solutions",
+        "zotec-swe1",
+        "accordion-ai-lab",
+        "otis-solution-integration",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "metrics": {
+        "tp": 2,
+        "fp": 0,
+        "tn": 25,
+        "fn": 24,
+        "precision": 1.0,
+        "recall": 0.077,
+        "f1": 0.143,
+        "accuracy": 0.529
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "accordion-ai-lab",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.82,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 25,
+        "fn": 26,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.49
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.84,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 25,
+        "fn": 26,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.49
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.86,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 25,
+        "fn": 26,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.49
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.88,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 25,
+        "fn": 26,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.49
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 25,
+        "fn": 26,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.49
+      },
+      "checks": {
+        "zotec_and_franklin_above_otis_infisical_and_lows": false,
+        "low_controls_under_40": true,
+        "low_controls_at_bottom": true,
+        "zero_hard_negative_false_positives": true
+      },
+      "all_checks_pass": false,
+      "actual_ranking": [
+        "zotec-swe1",
+        "franklin-ai-solutions",
+        "hologram-solutions-1",
+        "otis-solution-integration",
+        "accordion-ai-lab",
+        "infisical-solutions",
+        "senior-k8s-aws-sre",
+        "ios-mobile-engineer"
+      ]
+    }
+  ]
+}

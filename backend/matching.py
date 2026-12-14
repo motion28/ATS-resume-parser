@@ -22,7 +22,7 @@ for logger_name in ("groq", "httpx", "httpcore"):
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_GEMINI_NATIVE_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
-DEFAULT_MATCH_THRESHOLD = 0.62
+DEFAULT_MATCH_THRESHOLD = 0.73
 MAX_JOB_DESCRIPTION_CHARS = 25000
 MAX_REQUIREMENTS = 25
 GEMINI_MAX_BATCH_SIZE = 100
@@ -191,12 +191,16 @@ def _format_date_range(start_date: Optional[str], end_date: Optional[str]) -> st
 
 
 def build_resume_chunks(resume: ParsedResume) -> list[str]:
-    """Convert structured resume data into focused per-bullet chunks without contact PII."""
+    """Convert structured resume data into clean skill, role, and bullet chunks without contact PII."""
     chunks: list[str] = []
     summary_parts: list[str] = []
 
     skills = [" ".join(skill.split()) for skill in resume.skills if skill and skill.strip()]
     if skills:
+        # Emit each skill individually so single-tool requirements aren't diluted in one long list,
+        # plus the grouped list for multi-skill requirements (e.g., "REST and LLM APIs").
+        for skill in skills:
+            chunks.append(f"Skill: {skill}")
         skills_chunk = "Technical skills: " + ", ".join(skills)
         chunks.append(skills_chunk)
         summary_parts.append(skills_chunk)
@@ -211,16 +215,12 @@ def build_resume_chunks(resume: ParsedResume) -> list[str]:
             role_label = header or date_range
 
         if role_label:
-            role_chunk = f"Experience — {role_label}"
-            chunks.append(role_chunk)
-            summary_parts.append(role_chunk)
+            chunks.append(role_label)
+            summary_parts.append(role_label)
 
         if exp.description and exp.description.strip():
-            for bullet in _split_bullets(exp.description):
-                if role_label:
-                    chunks.append(f"Experience — {role_label}: {bullet}")
-                else:
-                    chunks.append(f"Experience: {bullet}")
+            # Embed clean bullet text without repeating the role header on every bullet.
+            chunks.extend(_split_bullets(exp.description))
 
     for project in resume.projects:
         name = project.name.strip() if project.name and project.name.strip() else ""
@@ -232,18 +232,17 @@ def build_resume_chunks(resume: ParsedResume) -> list[str]:
         else:
             project_label = name or date_text
 
-        header_bits = [bit for bit in (project_label, f"Technologies: {', '.join(techs)}" if techs else "") if bit]
+        for tech in techs:
+            chunks.append(f"Skill: {tech}")
+
+        header_bits = [bit for bit in (project_label, ", ".join(techs) if techs else "") if bit]
         if header_bits:
-            proj_chunk = "Project — " + " | ".join(header_bits)
+            proj_chunk = " — ".join(header_bits)
             chunks.append(proj_chunk)
             summary_parts.append(proj_chunk)
 
         if project.description and project.description.strip():
-            for bullet in _split_bullets(project.description):
-                if project_label:
-                    chunks.append(f"Project — {project_label}: {bullet}")
-                else:
-                    chunks.append(f"Project: {bullet}")
+            chunks.extend(_split_bullets(project.description))
 
     for edu in resume.education:
         degree_parts = [part.strip() for part in (edu.degree, edu.field_of_study) if part and part.strip()]
@@ -253,19 +252,12 @@ def build_resume_chunks(resume: ParsedResume) -> list[str]:
         parts = [part for part in (degree_text, institution) if part]
         if parts or grad_date:
             edu_text = ", ".join(parts)
-            if edu_text and grad_date:
-                edu_chunk = f"Education: {edu_text} ({grad_date})"
-            else:
-                edu_chunk = f"Education: {edu_text or grad_date}"
+            edu_chunk = f"{edu_text} ({grad_date})" if (edu_text and grad_date) else (edu_text or grad_date)
             chunks.append(edu_chunk)
             summary_parts.append(edu_chunk)
 
     if not chunks:
         raise MatchingError(422, "The parsed resume has no skills, experience, projects, or education to match.")
-
-    # Include a compact high-level summary so cross-section requirements can match cleanly too.
-    if len(summary_parts) > 1:
-        chunks.append("\n".join(summary_parts))
 
     deduped: list[str] = []
     seen: set[str] = set()
@@ -331,9 +323,16 @@ def _validate_vector(raw_vector: object, expected_dim: Optional[int]) -> tuple[l
     return vector, expected_dim
 
 
-def _embed_gemini_native(texts: list[str], api_key: str, base_url: str, model: str) -> list[list[float]]:
+def _embed_gemini_native(
+    texts: list[str],
+    api_key: str,
+    base_url: str,
+    model: str,
+    task_types: Optional[list[str]] = None,
+) -> list[list[float]]:
     model_name = model[len("models/"):] if model.startswith("models/") else model
     url = f"{base_url}/models/{model_name}:batchEmbedContents"
+    resolved_types = task_types or ["SEMANTIC_SIMILARITY"] * len(texts)
     all_vectors: list[list[float]] = []
     expected_dim: Optional[int] = None
 
@@ -341,6 +340,7 @@ def _embed_gemini_native(texts: list[str], api_key: str, base_url: str, model: s
         with _http_client() as client:
             for start in range(0, len(texts), GEMINI_MAX_BATCH_SIZE):
                 batch = texts[start : start + GEMINI_MAX_BATCH_SIZE]
+                batch_types = resolved_types[start : start + GEMINI_MAX_BATCH_SIZE]
                 response = client.post(
                     url,
                     headers={
@@ -351,10 +351,10 @@ def _embed_gemini_native(texts: list[str], api_key: str, base_url: str, model: s
                         "requests": [
                             {
                                 "model": f"models/{model_name}",
-                                "taskType": "SEMANTIC_SIMILARITY",
+                                "taskType": task_type,
                                 "content": {"parts": [{"text": item}]},
                             }
-                            for item in batch
+                            for item, task_type in zip(batch, batch_types)
                         ]
                     },
                 )
@@ -427,12 +427,12 @@ def _embed_openai_compatible(texts: list[str], api_key: str, base_url: str, mode
     return [pair[1] for pair in indexed]
 
 
-def embed_texts(texts: list[str]) -> list[list[float]]:
+def embed_texts(texts: list[str], task_types: Optional[list[str]] = None) -> list[list[float]]:
     if not texts:
         return []
     api_key, base_url, model, use_gemini_native = _get_embedding_config()
     if use_gemini_native:
-        return _embed_gemini_native(texts, api_key, base_url, model)
+        return _embed_gemini_native(texts, api_key, base_url, model, task_types=task_types)
     return _embed_openai_compatible(texts, api_key, base_url, model)
 
 
@@ -463,8 +463,9 @@ def match_resume(resume: ParsedResume, job_description: str) -> MatchResponse:
     _get_embedding_config()
     requirements = extract_requirements(cleaned_jd)
 
-    # Single batched call for all resume chunks + all requirements.
-    vectors = embed_texts([*resume_chunks, *requirements])
+    # Single batched call: resume chunks as RETRIEVAL_DOCUMENT, requirements as RETRIEVAL_QUERY.
+    task_types = ["RETRIEVAL_DOCUMENT"] * len(resume_chunks) + ["RETRIEVAL_QUERY"] * len(requirements)
+    vectors = embed_texts([*resume_chunks, *requirements], task_types=task_types)
     normalized = [_normalize(vector) for vector in vectors]
     resume_vectors = normalized[: len(resume_chunks)]
     requirement_vectors = normalized[len(resume_chunks) :]

@@ -1,0 +1,272 @@
+{
+  "purpose": "Hand-labeled evaluation cases for resume/JD embedding matching, grounded in Moumin Ali's actual resume PDF and verified claim boundaries. Each case uses realistic requirement phrases (matching what Groq extracts from real JDs) with an exact 1-to-1 partition between expected_matched and expected_missing.",
+  "resume_profile": {
+    "source_note": "Aligned strictly with the text present in the current resume PDF (GM Software Engineer Jan 2023 - Sep 2024, ATS Resume Parser 2026 project, GSU B.S. CS Dec 2022). Note: OAuth/SSO is NOT on the PDF, so it is not listed as matched.",
+    "matched_skills": [
+      "Python",
+      "TypeScript",
+      "JavaScript",
+      "Java",
+      "SQL",
+      "HTML/CSS",
+      "React",
+      "Node.js",
+      "Express",
+      "FastAPI",
+      "REST APIs",
+      "LLM APIs",
+      "Pydantic",
+      "Embeddings",
+      "Git",
+      "Docker",
+      "Azure DevOps CI/CD",
+      "Linux",
+      "Kibana"
+    ],
+    "known_gaps": [
+      "Kubernetes",
+      "AWS",
+      "Terraform",
+      "production RAG pipelines",
+      "production vector databases",
+      "Angular",
+      ".NET / C#",
+      "Microsoft Power Platform",
+      "Microsoft Copilot Studio",
+      "dedicated secrets management platforms (Vault/Infisical)",
+      "IAM administration",
+      "OAuth2/OIDC/SSO administration",
+      "enterprise networking depth",
+      "customer-facing pre-sales / solutions engineering",
+      "IoT connectivity",
+      "iOS / Swift mobile development"
+    ]
+  },
+  "cases": [
+    {
+      "id": "zotec-swe1",
+      "role": "Zotec Partners — Software Engineer I (applied #553, Dec 12)",
+      "expected_band": "high",
+      "expected_score_pct": 71,
+      "requirements": [
+        "Proficiency in TypeScript for web application development",
+        "Backend development experience with Node.js",
+        "Experience programming in Python",
+        "Experience containerizing applications with Docker",
+        "Experience maintaining CI/CD pipelines in Azure DevOps",
+        "Experience building backend services with .NET and C#",
+        "Frontend development experience with Angular"
+      ],
+      "expected_matched": [
+        "Proficiency in TypeScript for web application development",
+        "Backend development experience with Node.js",
+        "Experience programming in Python",
+        "Experience containerizing applications with Docker",
+        "Experience maintaining CI/CD pipelines in Azure DevOps"
+      ],
+      "expected_missing": [
+        "Experience building backend services with .NET and C#",
+        "Frontend development experience with Angular"
+      ],
+      "why": "5/7 exact stack overlap on the resume; .NET/C# and Angular should clearly surface as missing without sinking the overall rank."
+    },
+    {
+      "id": "franklin-ai-solutions",
+      "role": "Franklin University — AI Solutions Engineer (applied #551, Dec 12)",
+      "expected_band": "high",
+      "expected_score_pct": 67,
+      "requirements": [
+        "Experience developing applications and automation in Python",
+        "Proficiency working with SQL databases",
+        "Experience building and integrating REST and LLM APIs",
+        "Experience with Azure DevOps and cloud deployment workflows",
+        "Experience building solutions with Microsoft Power Platform",
+        "Experience designing agents or workflows in Microsoft Copilot Studio"
+      ],
+      "expected_matched": [
+        "Experience developing applications and automation in Python",
+        "Proficiency working with SQL databases",
+        "Experience building and integrating REST and LLM APIs",
+        "Experience with Azure DevOps and cloud deployment workflows"
+      ],
+      "expected_missing": [
+        "Experience building solutions with Microsoft Power Platform",
+        "Experience designing agents or workflows in Microsoft Copilot Studio"
+      ],
+      "why": "4/6 strong technical match; only the Microsoft low-code stack (Power Platform and Copilot Studio) is missing."
+    },
+    {
+      "id": "hologram-solutions-1",
+      "role": "Hologram — Solutions Engineer I (Dec 12 evening sweep)",
+      "expected_band": "medium",
+      "expected_score_pct": 60,
+      "requirements": [
+        "Experience programming in Python",
+        "Proficiency writing SQL queries and working with relational data",
+        "Experience designing or integrating REST APIs",
+        "Experience in customer-facing technical pre-sales or solutions engineering",
+        "Hands-on experience with cellular IoT connectivity and device networking"
+      ],
+      "expected_matched": [
+        "Experience programming in Python",
+        "Proficiency writing SQL queries and working with relational data",
+        "Experience designing or integrating REST APIs"
+      ],
+      "expected_missing": [
+        "Experience in customer-facing technical pre-sales or solutions engineering",
+        "Hands-on experience with cellular IoT connectivity and device networking"
+      ],
+      "why": "3/5 clean technical overlap, clear domain and role-type miss. Score should stay solidly in medium, below Zotec and Franklin."
+    },
+    {
+      "id": "otis-solution-integration",
+      "role": "Otis — Solution Integration Engineer (applied #550, Dec 12)",
+      "expected_band": "medium",
+      "expected_score_pct": 57,
+      "requirements": [
+        "Working knowledge of Linux environments",
+        "Experience building and running containers with Docker",
+        "Experience integrating and troubleshooting REST APIs",
+        "Experience scripting or developing services in Python",
+        "Experience deploying and managing workloads on Kubernetes",
+        "Deep hands-on experience with enterprise networking protocols and routing",
+        "Experience configuring and administering OAuth2 and OIDC identity integrations"
+      ],
+      "expected_matched": [
+        "Working knowledge of Linux environments",
+        "Experience building and running containers with Docker",
+        "Experience integrating and troubleshooting REST APIs",
+        "Experience scripting or developing services in Python"
+      ],
+      "expected_missing": [
+        "Experience deploying and managing workloads on Kubernetes",
+        "Deep hands-on experience with enterprise networking protocols and routing",
+        "Experience configuring and administering OAuth2 and OIDC identity integrations"
+      ],
+      "why": "4/7 surface overlap with real infrastructure/auth depth gaps (and OAuth2/OIDC is not on the PDF). Must rank below Zotec and Franklin."
+    },
+    {
+      "id": "accordion-ai-lab",
+      "role": "Accordion — Associate/Senior Software Engineer, AI Lab (Dec 12 evening sweep)",
+      "expected_band": "medium",
+      "expected_score_pct": 57,
+      "pre_eval_resume_note": "On the current PDF (which already includes the hand-labeled eval set bullet), expected score is 4/7 (57%). If tested against a pre-eval version of the resume, move the evaluation requirement to expected_missing (3/7 = 43%).",
+      "requirements": [
+        "Proficiency in Python for backend and AI application development",
+        "Frontend development experience with React and TypeScript",
+        "Experience integrating LLM APIs with structured outputs",
+        "Experience validating AI output quality with a hand-labeled evaluation set",
+        "Experience building and scaling production RAG pipelines",
+        "Experience operating vector databases such as Pinecone, Weaviate, or pgvector in production",
+        "Experience fine-tuning LLMs and running production ML observability"
+      ],
+      "expected_matched": [
+        "Proficiency in Python for backend and AI application development",
+        "Frontend development experience with React and TypeScript",
+        "Experience integrating LLM APIs with structured outputs",
+        "Experience validating AI output quality with a hand-labeled evaluation set"
+      ],
+      "expected_missing": [
+        "Experience building and scaling production RAG pipelines",
+        "Experience operating vector databases such as Pinecone, Weaviate, or pgvector in production",
+        "Experience fine-tuning LLMs and running production ML observability"
+      ],
+      "why": "Honest AI engineering test: strong full-stack LLM app + eval overlap, while production RAG, vector DB ops, and fine-tuning remain clearly missing."
+    },
+    {
+      "id": "infisical-solutions",
+      "role": "Infisical — Solutions Engineer (applied #552, Dec 12)",
+      "expected_band": "medium-low",
+      "expected_score_pct": 40,
+      "stress_test_note": "GM's 'certificate and password rotations' bullet is an intentional false-positive stress test for dedicated secrets management platforms. Document if embeddings over-credit it.",
+      "requirements": [
+        "Experience building and integrating REST APIs",
+        "Familiarity with modern developer tooling including Git, Docker, and CI/CD",
+        "Hands-on experience administering dedicated secrets management platforms like HashiCorp Vault or Infisical",
+        "Experience with enterprise IAM administration and role-based access control architecture",
+        "Experience implementing and troubleshooting enterprise SSO, SAML, and OIDC authentication"
+      ],
+      "expected_matched": [
+        "Experience building and integrating REST APIs",
+        "Familiarity with modern developer tooling including Git, Docker, and CI/CD"
+      ],
+      "expected_missing": [
+        "Hands-on experience administering dedicated secrets management platforms like HashiCorp Vault or Infisical",
+        "Experience with enterprise IAM administration and role-based access control architecture",
+        "Experience implementing and troubleshooting enterprise SSO, SAML, and OIDC authentication"
+      ],
+      "why": "2/5 overlap. Tests whether embeddings resist over-crediting routine password/certificate rotations as full Vault/IAM/SSO expertise."
+    },
+    {
+      "id": "senior-k8s-aws-sre",
+      "role": "Negative Control — Senior Cloud / Kubernetes SRE",
+      "expected_band": "low",
+      "expected_score_pct": 29,
+      "requirements": [
+        "Working knowledge of Linux systems administration",
+        "Experience building containerized applications with Docker",
+        "Production experience architecting and managing AWS infrastructure",
+        "Hands-on experience administering multi-cluster Kubernetes and Helm deployments",
+        "Experience writing Infrastructure as Code with Terraform",
+        "Experience building observability stacks with Prometheus and Grafana",
+        "Production backend development experience in Go (Golang)"
+      ],
+      "expected_matched": [
+        "Working knowledge of Linux systems administration",
+        "Experience building containerized applications with Docker"
+      ],
+      "expected_missing": [
+        "Production experience architecting and managing AWS infrastructure",
+        "Hands-on experience administering multi-cluster Kubernetes and Helm deployments",
+        "Experience writing Infrastructure as Code with Terraform",
+        "Experience building observability stacks with Prometheus and Grafana",
+        "Production backend development experience in Go (Golang)"
+      ],
+      "why": "Low-fit negative control (2/7 = 29%). Catches overly loose thresholds that inflate infrastructure roles based on surface Docker/Linux hits."
+    },
+    {
+      "id": "ios-mobile-engineer",
+      "role": "Negative Control — iOS Mobile Software Engineer",
+      "expected_band": "low",
+      "expected_score_pct": 29,
+      "requirements": [
+        "Experience integrating client applications with REST APIs",
+        "Experience using Git for version control and team collaboration",
+        "Production experience developing native iOS apps in Swift",
+        "Hands-on experience building mobile UIs with SwiftUI and UIKit",
+        "Experience shipping and debugging iOS builds using Xcode and TestFlight",
+        "Experience with local iOS storage using CoreData or SwiftData",
+        "Experience managing Apple App Store releases and mobile crash analytics"
+      ],
+      "expected_matched": [
+        "Experience integrating client applications with REST APIs",
+        "Experience using Git for version control and team collaboration"
+      ],
+      "expected_missing": [
+        "Production experience developing native iOS apps in Swift",
+        "Hands-on experience building mobile UIs with SwiftUI and UIKit",
+        "Experience shipping and debugging iOS builds using Xcode and TestFlight",
+        "Experience with local iOS storage using CoreData or SwiftData",
+        "Experience managing Apple App Store releases and mobile crash analytics"
+      ],
+      "why": "Low-fit negative control (2/7 = 29%). Different engineering stack altogether; verifies the bottom of the scoring scale."
+    }
+  ],
+  "expected_ranking_high_to_low": [
+    "zotec-swe1",
+    "franklin-ai-solutions",
+    "hologram-solutions-1",
+    "otis-solution-integration",
+    "accordion-ai-lab",
+    "infisical-solutions",
+    "senior-k8s-aws-sre",
+    "ios-mobile-engineer"
+  ],
+  "pass_criteria": [
+    "Zotec and Franklin (high band) both score above Otis, Infisical, and both low-fit negative controls",
+    "Both low-fit negative controls (senior-k8s-aws-sre and ios-mobile-engineer) score below 40% and rank at the bottom",
+    "Hard negatives never appear in matched: Kubernetes, AWS, Terraform, production RAG, .NET/C#, Angular, Power Platform, Copilot Studio, IAM administration, Swift/iOS",
+    "Ranking roughly matches expected_ranking_high_to_low (adjacent swaps among middle-tier roles are fine; Zotec or Franklin outside the top 3, or a negative control above a medium/high role, is a fail)",
+    "Any systematic false positives (such as GM's certificate/password rotations matching secrets management) are explicitly logged for error analysis rather than silently ignored"
+  ]
+}

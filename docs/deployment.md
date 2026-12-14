@@ -29,9 +29,9 @@ Add these backend environment variables:
 | `GROQ_API_KEY` | Your Groq key, entered privately in Render |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` |
 | `GEMINI_API_KEY` | Your Google AI Studio key for `POST /api/match` embeddings, entered privately in Render |
-| `EMBEDDING_BASE_URL` | Optional; leave unset for Gemini native (`SEMANTIC_SIMILARITY`), or set an OpenAI-compatible base URL |
+| `EMBEDDING_BASE_URL` | Optional; leave unset for Gemini native (`RETRIEVAL_DOCUMENT`/`RETRIEVAL_QUERY`), or set an OpenAI-compatible base URL |
 | `EMBEDDING_MODEL` | Optional; defaults to `gemini-embedding-001` |
-| `MATCH_THRESHOLD` | Optional; defaults to `0.62` |
+| `MATCH_THRESHOLD` | Optional; defaults to `0.73` |
 | `ALLOWED_ORIGINS` | The frontend's `https://<site-name>.onrender.com` origin |
 
 You can initially leave `ALLOWED_ORIGINS` blank and update it after creating the

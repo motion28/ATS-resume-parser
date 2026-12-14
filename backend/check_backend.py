@@ -92,10 +92,13 @@ def gemini_native_embedding_provider(vectors_or_body, status=200, failure=None):
         requests_list = sent["requests"]
         assert isinstance(requests_list, list) and len(requests_list) > 0
         texts = []
+        seen_types = set()
         for req_item in requests_list:
             assert req_item["model"] == "models/test-embed-model"
-            assert req_item["taskType"] == "SEMANTIC_SIMILARITY"
+            assert req_item["taskType"] in ("RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY")
+            seen_types.add(req_item["taskType"])
             texts.append(req_item["content"]["parts"][0]["text"])
+        assert seen_types == {"RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"}
         if failure:
             raise failure(request)
         body = vectors_or_body(texts) if callable(vectors_or_body) else vectors_or_body
@@ -218,10 +221,11 @@ def run():
 
     chunks = matching.build_resume_chunks(ParsedResume.model_validate(sample))
     assert all("Alex Example" not in chunk for chunk in chunks)
-    assert any("Python" in chunk for chunk in chunks)
-    assert any("June 2024 – Present" in chunk and "Kibana logs" in chunk for chunk in chunks)
-    assert any("June 2024 – Present" in chunk and "Built REST APIs" in chunk for chunk in chunks)
+    assert "Skill: Python" in chunks
+    assert any("June 2024 – Present" in chunk for chunk in chunks)
+    assert any("Kibana logs" in chunk and "Built REST APIs" not in chunk for chunk in chunks)
     assert any("Resume Matcher (2026)" in chunk and "FastAPI" in chunk for chunk in chunks)
+    assert "Skill: FastAPI" in chunks
     assert any("2022" in chunk and "Computer Science" in chunk for chunk in chunks)
     # Long paragraph descriptions without bullet newlines still split by sentence.
     para_chunks = matching.build_resume_chunks(ParsedResume(
@@ -251,8 +255,8 @@ def run():
         return {"data": list(reversed(data))}
 
     def make_gemini_native_embeddings(inputs):
-        # 0.618 rounds to 0.62 and must land in Matched (never display 0.62 in Missing at threshold 0.62).
-        boundary_vec = [0.618, (1.0 - 0.618 ** 2) ** 0.5]
+        # 0.728 rounds to 0.73 and must land in Matched (never display 0.73 in Missing at threshold 0.73).
+        boundary_vec = [0.728, (1.0 - 0.728 ** 2) ** 0.5]
         embeddings = []
         for text in inputs:
             if text == "Kubernetes":
@@ -276,10 +280,10 @@ def run():
             assert response.status_code == 200
             body = response.json()
             assert body["overall_score"] == 50
-            assert body["threshold"] == 0.62
+            assert body["threshold"] == 0.73
             assert [item["requirement"] for item in body["matched"]] == ["Python backend"]
             assert [item["requirement"] for item in body["missing"]] == ["Kubernetes"]
-            assert body["matched"][0]["score"] == 0.62
+            assert body["matched"][0]["score"] == 0.73
             assert body["missing"][0]["score"] == 0.0
 
         # OpenAI-compatible override path still works when EMBEDDING_BASE_URL is set.

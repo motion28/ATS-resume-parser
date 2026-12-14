@@ -1,0 +1,66 @@
+{
+  "name": null,
+  "email": null,
+  "phone": null,
+  "location": null,
+  "skills": [
+    "Python",
+    "TypeScript",
+    "JavaScript",
+    "Java",
+    "SQL",
+    "HTML/CSS",
+    "React",
+    "Node.js",
+    "Express",
+    "FastAPI",
+    "REST APIs",
+    "LLM APIs",
+    "Git",
+    "Docker",
+    "Azure DevOps",
+    "CI/CD",
+    "Linux",
+    "Kibana"
+  ],
+  "experience": [
+    {
+      "company": "General Motors",
+      "title": "Software Engineer",
+      "start_date": "Jan 2023",
+      "end_date": "Sep 2024",
+      "description": "• Built and maintained Advisor Workbench, an internal full-stack application used by contact center advisors to manage customer cases and view customer and vehicle information during live calls.\n• Developed React pages and reusable UI components and integrated Node.js/Express REST APIs to retrieve and update case, customer, and vehicle data.\n• Introduced Docker-based builds to standardize the application's build environment and reduce intermittent pipeline failures across deployments.\n• Maintained Azure DevOps CI/CD pipelines and spearheaded the application's deployment migration from PCF to OCF.\n• Investigated production and staging issues using Kibana and application logs, debugging defects and coordinating fixes across QA and partner teams.\n• Served as one of two application owners, handling security updates, certificate and password rotations, deployment execution, and operational support for a business-critical internal platform."
+    },
+    {
+      "company": null,
+      "title": "Career Break / Professional Development",
+      "start_date": "Sep 2024",
+      "end_date": "Sep 2025",
+      "description": "Career break for international travel and relocation; maintained skills through independent study and project work."
+    }
+  ],
+  "projects": [
+    {
+      "name": "ATS Resume Parser",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "FastAPI",
+        "PyMuPDF",
+        "Groq LLM API",
+        "Pydantic",
+        "Embeddings"
+      ],
+      "date": "2026",
+      "description": "• Built and deployed a full-stack application that parses uploaded PDF resumes into structured candidate data, with a React/TypeScript frontend and FastAPI backend.\n• Integrated an LLM API (Groq) with Pydantic schema validation to produce reliable structured extractions from unstructured documents.\n• Added embedding-based semantic matching that scores a parsed resume against a job description, using vector similarity to measure fit beyond keyword overlap.\n• Built a match results view that surfaces the overall fit score alongside matched and missing requirements, so users can see why a candidate scored the way they did.\n• Validated matching quality against a hand-labeled evaluation set of resume and job description pairs, and documented where the scores agreed and disagreed with human judgment."
+    }
+  ],
+  "education": [
+    {
+      "institution": "Georgia State University",
+      "degree": "B.S.",
+      "field_of_study": "Computer Science",
+      "graduation_date": "Dec 2022"
+    }
+  ]
+}
