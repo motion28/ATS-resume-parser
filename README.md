@@ -147,6 +147,15 @@ curl http://localhost:8000/api/health
 Expect `{"status":"ok"}`. Interactive API documentation is at
 [localhost:8000/docs](http://localhost:8000/docs).
 
+## Evaluation
+
+Matching quality and `MATCH_THRESHOLD` calibration (`0.73`) were validated
+against an 8-role hand-labeled evaluation set ([eval/eval-cases.json](eval/eval-cases.json))
+using [eval/run_eval.py](eval/run_eval.py). See the
+[evaluation writeup](docs/evaluation.md) for the v1 vs. v2 comparison, threshold
+sweep, and where cosine similarity agreed or sat close to disagreement with
+human judgment.
+
 ## Limitations and data handling
 
 - Text-based PDFs only. Scanned or image-only PDFs are unsupported; there is no OCR.
