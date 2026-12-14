@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { SAMPLE_JOB_DESCRIPTION, SAMPLE_PARSE_RESULT } from './sampleData'
 import { isMatchResult, isParseResult } from './types'
-import type { MatchResult, ParseResult } from './types'
+import type { MatchResult, ParseResult, ParsedResume } from './types'
 
-type ConnectionStatus = 'checking' | 'connected' | 'error'
+type ConnectionStatus = 'checking' | 'waking' | 'connected' | 'error'
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8000')
   .replace(/\/+$/, '')
+const MAX_HEALTH_ATTEMPTS = 12
+const HEALTH_RETRY_MS = 5000
 
 export default function App() {
   const [connection, setConnection] = useState<ConnectionStatus>('checking')
@@ -38,26 +41,41 @@ export default function App() {
   }
 
   useEffect(() => {
-    const controller = new AbortController()
+    let activeController = new AbortController()
+    let retryTimer: number | undefined
+    let cancelled = false
 
-    async function checkHealth() {
+    async function checkHealth(attempt: number) {
+      activeController = new AbortController()
       try {
         const response = await fetch(`${API_BASE_URL}/api/health`, {
-          signal: controller.signal,
+          signal: activeController.signal,
         })
         if (!response.ok) throw new Error('Health check failed')
 
         const data = await response.json()
         if (data.status !== 'ok') throw new Error('Unexpected health response')
 
-        setConnection('connected')
+        if (!cancelled) setConnection('connected')
       } catch {
-        if (!controller.signal.aborted) setConnection('error')
+        if (cancelled || activeController.signal.aborted) return
+        if (attempt < MAX_HEALTH_ATTEMPTS) {
+          setConnection('waking')
+          retryTimer = window.setTimeout(() => {
+            void checkHealth(attempt + 1)
+          }, HEALTH_RETRY_MS)
+        } else {
+          setConnection('error')
+        }
       }
     }
 
-    void checkHealth()
-    return () => controller.abort()
+    void checkHealth(1)
+    return () => {
+      cancelled = true
+      activeController.abort()
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer)
+    }
   }, [])
 
   async function handleUpload(event: FormEvent<HTMLFormElement>) {
@@ -108,28 +126,17 @@ export default function App() {
     }
   }
 
-  async function handleMatch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function runMatch(resumeToMatch: ParsedResume, jd: string) {
     setMatchError('')
     setMatchResult(null)
-
-    if (!result) {
-      setMatchError('Upload and parse a resume first.')
-      return
-    }
-    if (!jobDescription.trim()) {
-      setMatchError('Please paste a job description to match against.')
-      return
-    }
-
     setIsMatching(true)
     try {
       const response = await fetch(`${API_BASE_URL}/api/match`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          resume: result.resume,
-          job_description: jobDescription,
+          resume: resumeToMatch,
+          job_description: jd,
         }),
       })
       const data = await response.json().catch(() => null)
@@ -144,6 +151,7 @@ export default function App() {
       if (!isMatchResult(data)) {
         throw new Error('The backend returned an unexpected match response. Please try again.')
       }
+      setConnection('connected')
       setMatchResult(data)
     } catch (error) {
       setMatchError(
@@ -156,6 +164,29 @@ export default function App() {
     } finally {
       setIsMatching(false)
     }
+  }
+
+  async function handleMatch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (!result) {
+      setMatchError('Upload and parse a resume first.')
+      return
+    }
+    if (!jobDescription.trim()) {
+      setMatchError('Please paste a job description to match against.')
+      return
+    }
+
+    await runMatch(result.resume, jobDescription)
+  }
+
+  async function handleTrySample() {
+    setError('')
+    setFile(null)
+    setResult(SAMPLE_PARSE_RESULT)
+    setJobDescription(SAMPLE_JOB_DESCRIPTION)
+    await runMatch(SAMPLE_PARSE_RESULT.resume, SAMPLE_JOB_DESCRIPTION)
   }
 
   return (
@@ -190,7 +221,17 @@ export default function App() {
           </button>
         </div>
         {file && <p className="selected-filename">{file.name}</p>}
-        <p id="upload-help">Use a text-based PDF. Scanned or image-only PDFs are not supported yet.</p>
+        <div className="upload-footer">
+          <p id="upload-help">Use a text-based PDF. Scanned or image-only PDFs are not supported yet.</p>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={isParsing || isMatching}
+            onClick={() => void handleTrySample()}
+          >
+            Try Sample Resume &amp; JD
+          </button>
+        </div>
         {isParsing && <p role="status">Reading and analyzing your PDF…</p>}
         {error && <p className="error" role="alert">{error}</p>}
       </form>
@@ -372,6 +413,8 @@ export default function App() {
 
       <p className={`connection ${connection}`} role="status">
         {connection === 'checking' && 'Checking backend connection…'}
+        {connection === 'waking' &&
+          'Waking up backend (free tier takes ~30–60s)… retrying automatically.'}
         {connection === 'connected' && 'Backend connected — status: ok'}
         {connection === 'error' &&
           'Cannot reach the backend. It may be starting up. Please refresh this page shortly.'}

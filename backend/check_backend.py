@@ -191,6 +191,7 @@ def run():
             assert "Fictional University" in result["text"] and result["resume"] == sample
         with patch.dict(os.environ, {"GROQ_API_KEY": ""}), patch.object(extraction.groq, "Groq") as sdk:
             assert client.get("/api/health").json() == {"status": "ok"}
+            assert client.head("/api/health").status_code == 200
             response = client.post("/api/parse", files={"file": ("fiction.pdf", pdf)})
             assert response.status_code == 503 and "not configured" in response.json()["detail"]
             sdk.assert_not_called()

@@ -80,6 +80,22 @@ button {
 button:hover:not(:disabled) { background: #783020; }
 button:active:not(:disabled) { box-shadow: none; }
 button:disabled { color: #625d52; background: #e4dfd4; box-shadow: none; cursor: not-allowed; }
+.secondary-button {
+  color: var(--ink);
+  background: #f2eee5;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 0.88rem;
+  padding: 9px 14px;
+}
+.secondary-button:hover:not(:disabled) { background: #e5dfd2; }
+.upload-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+.upload-footer p { margin: 0; }
 .upload-area input:disabled::file-selector-button { color: var(--muted); cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
 .upload-area p { margin: 18px 0 0; font-size: 0.9rem; }
@@ -189,6 +205,7 @@ button:disabled { color: #625d52; background: #e4dfd4; box-shadow: none; cursor:
   .page-header { padding-bottom: 24px; }
   .upload-area { padding: 22px 18px; }
   .upload-controls { flex-direction: column; align-items: stretch; gap: 20px; }
+  .upload-footer { flex-direction: column; align-items: stretch; gap: 12px; }
   .upload-area input { flex: auto; }
   button { width: 100%; }
   .results { margin-top: 40px; }
